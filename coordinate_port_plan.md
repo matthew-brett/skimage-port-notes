@@ -54,6 +54,37 @@ One error is fixed in the review: its `channel_axis` list put `profile_line`
 in `graph/_rag.py`, where it is `measure/profile.py`, and listed `show_rag`
 twice.
 
+## The stages in brief
+
+The port runs in seven stages (§7). Each stage is a set of pull requests, and
+each pull request holds one group of work (§3): Group A changes names and no
+numbers, Group B changes numbers, Group C changes angles.
+
+| stage | what it does | group | depends on | status |
+| --- | --- | --- | --- | --- |
+| 0 | Write the convention document (D1 to D5); add `_flip_coords`, `_flip_matrix` and `rename_params`; optional name checker | — | — | not started |
+| 1 | Tuple signatures in `draw` (D1); `feature`, `measure` and other prose; `CONTRIBUTING.rst` first, then the `(M, N)` to `(I, J)` sweep; `channel_axis=` and `plane_axis=` | A | 0.1 | not started |
+| 2 | Remove `order='xy'` from `structure_tensor` and `hessian_matrix`; keep it in the SK1 shim | B | `hessian-refactor`, so that one reversal shim serves both functions (§14) | `hessian-refactor` branch exists, not merged |
+| 3 | Isolated flips, any order: `points_in_poly`, the circle and ellipse models, Hough outputs, `rank` shifts, `ellipsoid`, the haar and LBP functions, `line_nd` rounding, `line` endpoint order | B | 0 | not started |
+| 4 | The transform cluster: refactor with no behaviour change, then the flip of `warp`, `warp_coords`, `_warp_fast` and the constructors, then the other transforms and in-tree users | B | 0.2 | not started |
+| 5 | Angles: sign of rotation (D2), degrees to radians (D6), `regionprops.orientation`, ellipses, Hough, `radon` family, Gabor | C | 4 | wording done in PR #8329 |
+| 6 | Close out: name checker on the whole tree, review the migration guide, port `doc/examples` | — | 1 to 5 | not started |
+
+Three points control the risk:
+
+* **Stage 4.2, the flip of `warp`, is the highest-risk pull request.** The
+  same call gives a different picture and does not raise (§10). Write the
+  mirror tests in Stage 4.1, before the flip, and add the M1 and M2 checks in
+  the same pull request as the flip.
+* **`rotate` changes twice in one argument**: its sign in Stage 5 (D2) and its
+  units (D6). Describe the two changes in one migration entry.
+* **Two defects outside the port affect it.** Released `hessian_matrix` gives
+  a different mixed element for each `order` at the border (§14.2), which
+  `hessian-refactor` fixes. Released `hessian_matrix_det(approximate=True)`
+  and `blob_doh` shift their output by one pixel on both axes (§16), which
+  `surf-fixes` fixes. Rule 8 of §6 catches that kind of shift, where rule 7
+  does not.
+
 ## Setup
 
 ```{code-cell} ipython3
