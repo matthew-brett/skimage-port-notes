@@ -121,9 +121,19 @@ from skimage.transform import (AffineTransform, ProjectiveTransform,
 import _skimage2.feature.blob as blob_module
 
 SKIMAGE_COMMIT = "c8a5265b27f26d4d1453f55a8bdc780e32ad0dab"
-installed = json.loads(
-    importlib.metadata.distribution("scikit-image").read_text("direct_url.json"))
-assert installed["vcs_info"]["commit_id"] == SKIMAGE_COMMIT
+try:
+    installed = json.loads(
+        importlib.metadata.distribution("scikit-image").read_text("direct_url.json"))
+    installed_commit = installed["vcs_info"]["commit_id"]
+except (FileNotFoundError, KeyError):
+    # Installed from a wheel (as in CI): no vcs_info in direct_url.json, but
+    # the commit is the last component of the distribution version, e.g.
+    # 0.27.0rc2.dev0+git20261123.c8a5265 (ski.__version__ drops the local
+    # +git... segment, so use importlib.metadata here).
+    installed_commit = importlib.metadata.version("scikit-image").rsplit(".", 1)[-1]
+assert SKIMAGE_COMMIT.startswith(installed_commit), (
+    f"installed scikit-image at {installed_commit!r}, "
+    f"expected {SKIMAGE_COMMIT!r}")
 print("scikit-image", ski.__version__, "at", SKIMAGE_COMMIT[:7])
 ```
 

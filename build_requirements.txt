@@ -5,7 +5,8 @@ ipykernel
 # Imported by the notebooks.
 numpy
 scipy
-scikit-image@git+https://github.com/scikit-image/scikit-image@main
+# Keep in sync with SKIMAGE_COMMIT in coordinate_port_plan.md (asserted there).
+scikit-image@git+https://github.com/scikit-image/scikit-image@c8a5265b27f26d4d1453f55a8bdc780e32ad0dab
 pooch
 matplotlib
 opencv-python-headless

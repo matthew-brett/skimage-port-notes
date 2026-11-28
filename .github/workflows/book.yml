@@ -27,8 +27,11 @@ jobs:
 
       - name: Resolve scikit-image revision
         id: skimage
+        # Pinned in build_requirements.txt; keep in sync with SKIMAGE_COMMIT
+        # in coordinate_port_plan.md (asserted there).
         run: |
-          sha=$(git ls-remote https://github.com/scikit-image/scikit-image.git refs/heads/main | cut -f1)
+          sha=$(grep -oE 'scikit-image/scikit-image@[0-9a-f]{40}' build_requirements.txt | cut -d@ -f2)
+          test -n "$sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       # Keyed by upstream SHA so a requirements.txt change does not force a rebuild.
