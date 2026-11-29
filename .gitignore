@@ -23,3 +23,7 @@ bresenham_nd_local/*.c
 .venv
 
 .vscode/
+
+# Build products
+*.ipynb
+*.pdf
